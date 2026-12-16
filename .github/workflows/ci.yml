@@ -17,7 +17,7 @@ jobs:
         run: uv python install
 
       - name: uv sync
-        run: uv sync
+        run: uv sync --locked
 
       - name: format
         run: uv run ruff format --check
@@ -33,7 +33,7 @@ jobs:
         run: uv python install
 
       - name: uv sync
-        run: uv sync
+        run: uv sync --locked
 
       - name: linting
         run: |
@@ -52,7 +52,8 @@ jobs:
         run: uv python install
 
       - name: uv sync
-        run: uv sync
+        run: uv sync --locked
 
       - name: running tests
         run: uv run pytest
+
