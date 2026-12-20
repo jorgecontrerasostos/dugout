@@ -1,16 +1,17 @@
-from textual.screen import Screen
-from textual.widgets import Header, Static, Footer, ListItem, ListView, Label
-from textual.containers import Container
-from textual.app import ComposeResult
-
 from collections import defaultdict
 
 import duckdb as dd
+from textual.app import ComposeResult
+from textual.containers import Container
+from textual.screen import Screen
+from textual.widgets import Footer, Header, Label, ListItem, ListView, Static
+
 
 class TeamListItem(ListItem):
     def __init__(self, team_name: str):
         super().__init__(Label(team_name))
         self.team_name = team_name
+
 
 class TeamsScreen(Screen):
     BINDINGS = [("b", "app.pop_screen", "Back")]
@@ -34,8 +35,7 @@ class TeamsScreen(Screen):
                 division_name
             FROM silver.silver_teams
             ORDER BY team_name;
-            """
-            ).fetchall()
+            """).fetchall()
             items = []
             for team in teams:
                 teams_dict[(team[1], team[2])].append(ListItem(Label(team[0])))
@@ -45,6 +45,5 @@ class TeamsScreen(Screen):
                 items.extend(teams_dict[team])
             teams_container.mount(ListView(*items))
 
-
     def on_list_view_selected(self, event: ListView.Selected):
-        team = event.item.team_name
+        raise NotImplementedError

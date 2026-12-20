@@ -14,10 +14,14 @@ class Dugout(App):
         ("d", "toggle_dark", "Toggle Dark Mode"),
         ("s", "push_screen('standings')", "Open Standings Screen"),
         ("w", "push_screen('wildcard')", "Open Wildcard Screen"),
-        ("t", "push_screen('teams')", "Open Teams Screen")
+        ("t", "push_screen('teams')", "Open Teams Screen"),
     ]
     CSS_PATH = "dugout.tcss"
-    SCREENS = {"standings": StandingsScreen, "wildcard": WildcardScreen, "teams": TeamsScreen}
+    SCREENS = {
+        "standings": StandingsScreen,
+        "wildcard": WildcardScreen,
+        "teams": TeamsScreen,
+    }
 
     def compose(self) -> ComposeResult:
         """Create child widgets for the app."""
