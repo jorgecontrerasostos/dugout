@@ -26,8 +26,6 @@ dbt_internal_packages/
 logs/
 target/
 
-graphify-out/
-
 .superpowers/
 docs/*
 
