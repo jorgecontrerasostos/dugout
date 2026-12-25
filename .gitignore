@@ -34,3 +34,5 @@ docs/*
 .dagster_home/
 
 .DS_STORE
+
+.sqlfluff
