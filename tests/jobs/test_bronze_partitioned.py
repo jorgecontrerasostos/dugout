@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from mlb_data.jobs.bronze_partitioned import _target_partition_key
+from dugout.jobs.bronze_partitioned import _target_partition_key
 
 
 def test_target_partition_key():
