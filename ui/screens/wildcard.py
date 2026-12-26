@@ -7,6 +7,15 @@ from textual.screen import Screen
 from textual.widgets import DataTable, Footer, Header, Label, Static
 
 
+def format_games_back(games_back: float) -> str:
+    """Format signed games back like MLB: -5.5 -> '+5.5', 0 -> '-', 2.5 -> '2.5'."""
+    if games_back == 0:
+        return "-"
+    if games_back < 0:
+        return f"+{-games_back}"
+    return str(games_back)
+
+
 class WildcardScreen(Screen):
     BINDINGS = [("b", "app.pop_screen", "Back")]
 
@@ -23,7 +32,12 @@ class WildcardScreen(Screen):
         wildcard_container = self.get_widget_by_id("wildcard_container", Container)
 
         with dd.connect("./db/mlb.duckdb") as con:
-            wildcard = con.sql("SELECT * FROM gold.gold_wildcard").fetchall()
+            wildcard = con.sql("""
+                SELECT league_name, is_division_leader, team_name, wins, losses, pct,
+                       wild_card_games_back, home_split, away_split, run_differential,
+                       streak
+                FROM gold.gold_wildcard
+            """).fetchall()
             cols = [
                 "team name",
                 "wins",
@@ -35,13 +49,10 @@ class WildcardScreen(Screen):
                 "run differential",
                 "streak",
             ]
-            for item in wildcard:
-                if item[5] == 0:
-                    section = "leader"
-                else:
-                    section = "wildcard"
-
-                groups[item[0], section].append(item)
+            for league, is_division_leader, *row in wildcard:
+                row[4] = format_games_back(row[4])
+                section = "leader" if is_division_leader else "wildcard"
+                groups[league, section].append(row)
 
             current_league = None
             for group in sorted(groups):
@@ -69,11 +80,5 @@ class WildcardScreen(Screen):
                 wildcard_individual_container.mount(wildcard_table)
 
                 wildcard_table.add_columns(*cols)
-                transformed_rows = []
-                for row in groups[group]:
-                    if row[5] == 0.0:
-                        transformed_rows.append(row[:5] + ("-",) + row[6:])
-                    else:
-                        transformed_rows.append(row)
-                wildcard_table.add_rows(row[1:] for row in transformed_rows)
+                wildcard_table.add_rows(groups[group])
                 current_league = group[0]
