@@ -7,14 +7,12 @@ with home_perspective as (
         home_team_id,
         home_team_name,
         home_team_score,
-        case
-            when winner = home_team_name then true
-            else false
-        end::boolean as home_team_win,
-        true as is_home
+        true as is_home,
+        coalesce(winner = home_team_name, false)::boolean as home_team_win
     from {{ ref('silver_schedule') }}
     where game_status = 'F'
 ),
+
 away_perspective as (
     select
         game_pk,
@@ -24,14 +22,12 @@ away_perspective as (
         away_team_id,
         away_team_name,
         away_team_score,
-        case
-            when winner = away_team_name then true
-            else false
-        end::boolean as away_team_win,
-        false as is_home
+        false as is_home,
+        coalesce(winner = away_team_name, false)::boolean as away_team_win
     from {{ ref('silver_schedule') }}
     where game_status = 'F'
 )
+
 select
     game_pk,
     game_guid,

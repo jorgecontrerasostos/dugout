@@ -1,0 +1,31 @@
+unit_tests:
+  - name: silver_standings_parses_wild_card_games_back
+    description: >
+      '+N' (holding a wild-card spot) becomes -N games back, '-' becomes 0,
+      and a plain 'N' stays N games back.
+    model: silver_standings
+    given:
+      - input: source('bronze', 'standings')
+        format: sql
+        rows: |
+          select
+              'regularSeason' as standingsType,
+              {'id': 103, 'link': ''} as league,
+              {'id': 201, 'link': ''} as division,
+              {'id': 1, 'link': ''} as sport,
+              {'status': null::varchar} as roundRobin,
+              '2026-07-31T04:11:52.271Z' as lastUpdated,
+              '[
+                {"team": {"id": 139, "name": "Rays"}, "divisionLeader": true, "wildCardGamesBack": "-"},
+                {"team": {"id": 147, "name": "Yankees"}, "divisionLeader": false, "wildCardGamesBack": "+5.5"},
+                {"team": {"id": 114, "name": "Guardians"}, "divisionLeader": false, "wildCardGamesBack": "-"},
+                {"team": {"id": 142, "name": "Twins"}, "divisionLeader": false, "wildCardGamesBack": "1.0"},
+                {"team": {"id": 110, "name": "Orioles"}, "divisionLeader": false, "wildCardGamesBack": "12.5"}
+              ]' as teamRecords
+    expect:
+      rows:
+        - {team_name: Rays, is_division_leader: true, wild_card_games_back: 0}
+        - {team_name: Yankees, is_division_leader: false, wild_card_games_back: -5.5}
+        - {team_name: Guardians, is_division_leader: false, wild_card_games_back: 0}
+        - {team_name: Twins, is_division_leader: false, wild_card_games_back: 1.0}
+        - {team_name: Orioles, is_division_leader: false, wild_card_games_back: 12.5}

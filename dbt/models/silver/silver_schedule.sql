@@ -14,7 +14,7 @@ with silver_schedule as (
         json_extract_string(game, '$.venue.name') as venue_name,
         json_extract_string(game, '$.status.abstractGameState') as game_state
     from {{ source('bronze', 'schedule') }},
-    unnest(from_json(games, '["json"]')) as t(game)
+        unnest(from_json(games, '["json"]')) as t (game)
 )
 
 select
@@ -34,7 +34,6 @@ select
     case
         when home_team_score > away_team_score and game_status = 'F' then home_team_name
         when away_team_score > home_team_score and game_status = 'F' then away_team_name
-        else null
     end as winner,
     case
         when game_status = 'F' then 'Final'
